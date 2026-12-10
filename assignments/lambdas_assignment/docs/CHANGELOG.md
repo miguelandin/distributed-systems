@@ -73,3 +73,43 @@ INSERT INTO usuarios (username, password_hash, salt) VALUES ('leon2', 'a3c7863f7
 ```
 
 Si se hizo bien debería de salir [esto mismo](assets/db-created.png)
+
+## Creación del Bucket, el VPC Gateway Endpoint y la Lambda Layer
+#### Creación del bucket privado y sus CORS
+1. Vamos a S3→Bucket y creamos un nuevo Bucket: `p3-s3-miguelandin`, con ACLs disabled, acceso público bloqueado, encriptación SSE-S3
+2. Configuraoms el CORS del bucket poniendo en Permissions→CORS→Edit el siguiente JSON:
+```json
+[
+    {
+        "AllowedHeaders": ["*"],
+        "AllowedMethods": ["PUT", "GET"],
+        "AllowedOrigins": ["http://<TU_IP_PUBLICA_EC2>"],
+        "ExposeHeaders": ["ETag"],
+        "MaxAgeSeconds": 3000
+    }
+]
+```
+3. Así debería de quedar la configuración en mi caso: [evidence](assets/CORS-conf.png)
+
+#### Creación del VPC Gateway Endpoint para el S3
+1. Vamos al servicio VPC y creamos un nuevo endpoint.
+2. Le pondremos de nombre `p3-vpce-s3`.
+3. Importante poner el servicio `com.amazonaws.us-east-1.s3` de tipo Gateway, no Interface.
+4. Será de tipo AWS, con la VPC default, con todas las tablas de rutas y policy full access.
+5. Si todo se hizo bien tendríamos tener [esto](assets/vpce-created.png)
+
+#### Empaquetar la Lambda Layer desde el EC2
+1. Empquetamos la librería `PyMySQL` y el certificado TLS de RDS en un zip con la estructura de carpetas exacta que pide AWS en sus Lambda para crear un Layer.
+```bash
+mkdir -p capa/python
+pip3 install PyMySQL -t capa/python/
+cp global-bundle.pem capa/python/
+cd capa && zip -r ../p3-capa-pymysql.zip . && cd ..
+```
+
+2. Descargamos el zip creado en el EC2 con scp:
+```bash
+scp server:p3-capa-pymysql.zip ~/Downloads
+```
+
+3. Ahora vamos a AWS Lambda y creamos una capa con el zip descargado con el nombre `p3-layer-pymysql`
