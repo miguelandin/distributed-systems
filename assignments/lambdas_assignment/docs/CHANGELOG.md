@@ -113,3 +113,14 @@ scp server:p3-capa-pymysql.zip ~/Downloads
 ```
 
 3. Ahora vamos a AWS Lambda y creamos una capa con el zip descargado con el nombre `p3-layer-pymysql`
+
+#### Creación de las 5 funciones Lambda
+1. Vamos a functins y le damos a create event function: `p3-social-login`, `p3-social-validate-session`, `p3-social-upload-url`, `p3-social-create-post`, `p3-social-get-posts`.
+2. Seleccionamos el layer que acabamos de crear en el paso anterior.
+3. Le ponemos un timeot de 15 segundos a cada lambda.
+4. Seleccionamos el VPC default y el grupo de seguridad anteriormente creado `p3-sg-lambda`.
+5. Finalmente ponemos el código respectivo a cada lambda : [p3-social-login](assets/code/social_login.py), [p3-social-validate-session](assets/code/social_validate_session.py), [p3-social-upload-url](assets/code/social_upload_url.py), [p3-social-create-post](assets/code/social_create_post.py), [p3-social-get-posts](assets/code/social_get_post.py)
+6. Ponemos las variables de entorno `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `BUCKET_NAME`. Como [aquí](assets/env-variables.png).
+7. Ponemos la function URL con la ip del EC2 (se recomienda que sea una ip flexible).
+8. Así ha quedado [evidencia](assets/lambdas.png).
+9. Ejecutamos [este script](assets/code/test_lambdas.sh) (cambiando las urls) para probar que todo funcionó correctamente. Si salió bien, debería de salir un log como [este](assets/code/test_lambdas.log)
