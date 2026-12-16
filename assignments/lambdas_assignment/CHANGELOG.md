@@ -28,7 +28,7 @@ Host server
     IdentityFile ~/.ssh/<file.pem>
 ```
 
-Ahora nos conectamos por ssh como vemos aquí [evidence](assets/ssh-evidene.png)
+Ahora nos conectamos por ssh como vemos aquí [evidence](assets/ssh-evidence.png)
 
 #### Configuración de la máquina:
 1. Actualizamos, descargamos apache y el certificado TLS:
@@ -46,7 +46,7 @@ mysql -h p3-rds-mariadb.ccd468kjdjux.us-east-1.rds.amazonaws.com -P 3306 -u admi
 
 - Protip: Mirar en la base de datos creada → Conectarse mediante fragmento de código. Ahí aparece el comando que tienes que poner en la terminal para conectarse (en cada caso es distinto).
 
-- Si se ha conseguido establecer conexión (usando la contraseña que pusimos) verás [esto](assets/db-conecction-evidence.png).
+- Si se ha conseguido establecer conexión (usando la contraseña que pusimos) verás [esto](assets/db-connection-evidence.png ).
 
 3. Ejecutamos el script que tenemos [aquí](assets/code/create-db.sql) para crear la base de datos.
 
@@ -123,18 +123,18 @@ scp server:p3-capa-pymysql.zip ~/Downloads
 6. Ponemos las variables de entorno `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `BUCKET_NAME`. Como [aquí](assets/env-variables.png).
 7. Ponemos la function URL con la ip del EC2 (se recomienda que sea una ip flexible).
 8. Así ha quedado [evidencia](assets/lambdas.png).
-9. Ejecutamos [este script](assets/code/test_lambdas.sh) (cambiando las urls) para probar que todo funcionó correctamente. Si salió bien, debería de salir un log como [este](assets/code/test_lambdas.log)
+9. Ejecutamos [este script](assets/code/test_lambdas.sh) (cambiando las urls) para probar que todo funcionó correctamente. Si salió bien, debería de salir un log como [este](assets/code/test_lambdas.log).
 
 ## Aplicación FRONT-END en el EC2
 #### Creación de la página web con el apache2
 1. Nos conectamos al EC2 `p3-ec2` por ssh para poner en `/var/www` los archivos `index.html`, `style.css` y `app.js`.
-2. Creamos el `index.html` ejecutando el comando de [este archivo](docs/code/create_index.sh)
-2. Creamos el `style.css` ejecutando el comando de [este archivo](docs/code/create_style.sh)
-2. Creamos el `app.js` ejecutando el comando de [este archivo](docs/code/create_app.sh)
+2. Creamos el `index.html` ejecutando el comando de [este archivo](assets/code/create_index.sh)
+3. Creamos el `style.css` ejecutando el comando de [este archivo](assets/code/create_style.sh)
+4. Creamos el `app.js` ejecutando el comando de [este archivo](assets/code/create_app.sh)
 
 #### Comprobación:
-1. Entreamos en la página web creada con la ip elástica del EC2 y nos debería de aparecer [esto]()
-2. Si intentamos acceder a una imagen desde el bucket sin iniciar sesión nos saldrá 403: [evidencia](assets/access-not-granted.png)
+1. Entramos en la página web creada con la ip elástica del EC2.
+2. Si intentamos acceder a una imagen desde el bucket sin iniciar sesión nos saldrá 403: [evidencia](assets/access-not-granted.png).
 3. Si intetamos hacer login cuatro veces sin éxito, los intentos serán bloqueados durante cinco minutos.
 4. Si se intenta hacer un post con más de mil caracteres o un archivo demasiado grande, no se hará el post.
 - Para ver todo el flujo mirar el video que está en el [release del repo](https://github.com/miguelandin/distributed-systems/releases/download/assignment3-video/demo.mp4).
